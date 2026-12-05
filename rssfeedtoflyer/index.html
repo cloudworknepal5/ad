@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neelamb Art & Design — Facebook Feed Fly-In Animation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Blogger & GitHub Pages scoping with Light & Dark Mode support */
+    .neelamb-hero-wrapper {
+      --hero-bg: #f8fafc;
+      --hero-text: #0f172a;
+      --accent-teal: #1a9494;
+      --accent-teal-dark: #137373;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --card-bg: #ffffff;
+      --fb-blue: #1877f2;
+      --fb-hover: #f0f2f5;
+      --shadow-soft: 0 20px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    body.dark .neelamb-hero-wrapper,
+    [data-theme="dark"] .neelamb-hero-wrapper,
+    .dark-mode .neelamb-hero-wrapper,
+    html.dark .neelamb-hero-wrapper {
+      --hero-bg: #0f172a;
+      --hero-text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --card-bg: #1e293b;
+      --fb-hover: #273549;
+      --shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Mukta', sans-serif;
+      background-color: var(--hero-bg, #f8fafc);
+      color: var(--hero-text, #0f172a);
+      overflow-x: hidden;
+    }
+
+    .neelamb-hero-wrapper #hero-section {
+      font-family: 'Mukta', sans-serif;
+      background-color: var(--hero-bg);
+      color: var(--hero-text);
+      padding: 56px 0 80px;
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .neelamb-hero-wrapper .container-box {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+      .neelamb-hero-wrapper .container-box {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    /* --- Left / Text Column --- */
+    .neelamb-hero-wrapper .hero-text {
+      flex: 1.05;
+      z-index: 15;
+    }
+
+    .neelamb-hero-wrapper .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(26, 148, 148, 0.12);
+      color: var(--accent-teal);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(26, 148, 148, 0.25);
+    }
+
+    .neelamb-hero-wrapper .hero-text h1 {
+      font-size: clamp(2.1rem, 4vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      color: var(--hero-text);
+    }
+
+    .neelamb-hero-wrapper .hero-text h1 span {
+      color: var(--accent-teal);
+    }
+
+    .neelamb-hero-wrapper .hero-text p {
+      color: var(--text-muted);
+      font-size: 1.12rem;
+      line-height: 1.75;
+      margin-bottom: 28px;
+    }
+
+    .neelamb-hero-wrapper .hero-text p strong a {
+      color: var(--accent-teal);
+      text-decoration: none;
+    }
+
+    .neelamb-hero-wrapper .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .neelamb-hero-wrapper .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--accent-teal);
+      color: #ffffff !important;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: 0.25s ease;
+      box-shadow: 0 10px 20px rgba(26, 148, 148, 0.22);
+    }
+
+    .neelamb-hero-wrapper .cta-btn:hover {
+      background-color: var(--accent-teal-dark);
+      transform: translateY(-3px);
+    }
+
+    .neelamb-hero-wrapper .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--card-bg);
+      color: var(--hero-text);
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .neelamb-hero-wrapper .secondary-btn:hover {
+      border-color: var(--accent-teal);
+      transform: translateY(-2px);
+    }
+
+    /* --- Right / Facebook Feed & Flying Photos Stage --- */
+    .neelamb-hero-wrapper .hero-visual {
+      flex: 1.15;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 540px;
+      perspective: 1400px;
+    }
+
+    /* Floating Social Icons */
+    .neelamb-hero-wrapper .float-icon {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      transition: 0.35s ease;
+      animation: swing 6s infinite ease-in-out;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    @keyframes swing {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-16px); }
+    }
+
+    .neelamb-hero-wrapper .float-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: #ffffff;
+    }
+
+    .neelamb-hero-wrapper .icon-fb { top: 6%; left: 2%; background: #1877f2; animation-delay: 0s; }
+    .neelamb-hero-wrapper .icon-wa { bottom: 10%; left: 0%; background: #25d366; animation-delay: 1s; }
+    .neelamb-hero-wrapper .icon-ig { top: -2%; right: 6%; background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); animation-delay: 2s; }
+    .neelamb-hero-wrapper .icon-tt { bottom: 4%; right: 2%; background: #000000; animation-delay: 3s; border: 1px solid #333; }
+
+    .neelamb-hero-wrapper .float-icon:hover {
+      transform: scale(1.2) rotate(8deg);
+      cursor: pointer;
+    }
+
+    /* Facebook Post Card */
+    .fb-feed-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+      overflow: visible;
+      position: relative;
+      z-index: 10;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .fb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+    }
+
+    .fb-author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .fb-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--fb-blue), var(--accent-teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .fb-author-name {
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--hero-text);
+    }
+
+    .fb-verified {
+      width: 16px;
+      height: 16px;
+      fill: var(--fb-blue);
+      flex-shrink: 0;
+    }
+
+    .fb-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .fb-status-chip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(24, 119, 242, 0.12);
+      color: var(--fb-blue);
+      white-space: nowrap;
+    }
+
+    .fb-caption {
+      padding: 0 16px 12px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: var(--hero-text);
+      min-height: 46px;
+    }
+
+    /* Stage where image flies in from left and lands inside FB post */
+    .fb-media-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      overflow: visible;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .fb-media-clip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .news-flyer-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: left center;
+      opacity: 0;
+    }
+
+    /* Fluttering + flying in from the left into the feed */
+    @keyframes flyFlutterIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-135%) translateY(-28px) rotate(-14deg) scale(0.84);
+      }
+      22% {
+        opacity: 1;
+        transform: translateX(-82%) translateY(18px) rotate(9deg) skewY(-4deg) scale(0.9);
+      }
+      45% {
+        transform: translateX(-44%) translateY(-16px) rotate(-8deg) skewY(3deg) scale(0.95);
+      }
+      68% {
+        transform: translateX(-16%) translateY(10px) rotate(5deg) skewY(-2deg) scale(0.98);
+      }
+      85% {
+        transform: translateX(-3%) translateY(-4px) rotate(-2deg) skewY(0deg) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0%) translateY(0px) rotate(0deg) skewY(0deg) scale(1);
+      }
+    }
+
+    /* Subtle ongoing flutter breeze once posted */
+    @keyframes gentleFlutter {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg) scale(1);
+      }
+      25% {
+        transform: translateY(-3px) rotate(0.9deg) scale(1.006);
+      }
+      50% {
+        transform: translateY(2px) rotate(-0.8deg) scale(0.998);
+      }
+      75% {
+        transform: translateY(-2px) rotate(0.6deg) scale(1.004);
+      }
+    }
+
+    .news-flyer-img.is-flying-in {
+      animation: flyFlutterIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .news-flyer-img.is-posted-flutter {
+      opacity: 1;
+      animation: gentleFlutter 3.2s ease-in-out infinite;
+    }
+
+    /* "Posted to Feed" toast badge */
+    .posted-stamp {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.86);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.92);
+      transition: all 0.35s ease;
+      pointer-events: none;
+    }
+
+    .posted-stamp.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .posted-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Floating Like / Reaction Bursts */
+    .reaction-burst-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 35;
+    }
+
+    .floating-reaction {
+      position: absolute;
+      bottom: 52px;
+      right: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+      animation: floatLikeUp 1.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .floating-reaction svg {
+      width: 20px;
+      height: 20px;
+      fill: #ffffff;
+    }
+
+    @keyframes floatLikeUp {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.45) rotate(-12deg);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-6px, -22px) scale(1.15) rotate(8deg);
+      }
+      65% {
+        opacity: 0.95;
+        transform: translate(12px, -78px) scale(1) rotate(-6deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-4px, -135px) scale(0.85) rotate(10deg);
+      }
+    }
+
+    /* FB Stats Row */
+    .fb-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .fb-reactions-summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: -4px;
+      border: 2px solid var(--card-bg);
+    }
+
+    .mini-badge:first-child {
+      margin-left: 0;
+    }
+
+    .mini-badge.like-bg { background: #1877f2; }
+    .mini-badge.love-bg { background: #ef4444; }
+    .mini-badge svg { width: 11px; height: 11px; fill: #fff; }
+
+    .like-count-num {
+      font-weight: 800;
+      color: var(--hero-text);
+      transition: transform 0.2s ease;
+    }
+
+    .like-count-num.bump {
+      transform: scale(1.22);
+      color: var(--fb-blue);
+    }
+
+    /* FB Action Buttons */
+    .fb-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 10px;
+      gap: 4px;
+    }
+
+    .fb-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Mukta', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .fb-action-btn:hover {
+      background-color: var(--fb-hover);
+    }
+
+    .fb-action-btn.liked {
+      color: var(--fb-blue);
+    }
+
+    .fb-action-btn svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+      transition: transform 0.25s ease;
+    }
+
+    .fb-action-btn.liked svg {
+      transform: scale(1.18) rotate(-8deg);
+    }
+
+    /* Slide Dots Indicator */
+    .slide-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px 14px;
+    }
+
+    .slide-dot {
+      width: 24px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-color);
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .slide-dot.active {
+      width: 38px;
+      background: var(--fb-blue);
+    }
+  </style>
+</head>
+<body>
+  <div class="neelamb-hero-wrapper">
+    <section id="hero-section">
+      <div class="container-box">
+        <!-- Left Text & Controls -->
+        <div class="hero-text">
+          <div class="badge-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L14.8 8.8L22 9.3L16.5 14L18.2 21L12 17.2L5.8 21L7.5 14L2 9.3L9.2 8.8L12 2Z"/>
+            </svg>
+            Facebook Feed Auto-Post & Live Like Animation
+          </div>
+          <h1>तपाईंका समाचार फ्लायर <span>Facebook Feed</span> मा उडेर पोस्ट हुँदै!</h1>
+          <p>
+            बायाँ तर्फबाट फरफराउँदै आएर सिधै Facebook फिडमा पोस्ट भइरहेको र दर्शकका Like तथा प्रतिक्रियाहरू
+            उक्लँदै गरेको जीवन्त एनिमेसन — <strong><a href="https://neelamb.com/" target="_blank" rel="noopener">Neelamb Art & Design</a></strong>।
+          </p>
+
+          <div class="controls-row">
+            <button type="button" class="cta-btn" id="nextSlideBtn">अर्को फोटो पोस्ट गर्नुहोस्</button>
+            <button type="button" class="secondary-btn" id="toggleAutoBtn">Auto: ON</button>
+            <button type="button" class="secondary-btn" id="themeToggleBtn">Dark / Light</button>
+          </div>
+        </div>
+
+        <!-- Right Facebook Feed Visual + Floating Social Icons -->
+        <div class="hero-visual">
+          <!-- Floating Social SVG Icons -->
+          <div class="float-icon icon-fb" title="Facebook">
+            <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </div>
+          <div class="float-icon icon-wa" title="WhatsApp">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.72.937 3.659 1.432 5.628 1.433h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></path></svg>
+          </div>
+          <div class="float-icon icon-ig" title="Instagram">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.975.975 1.247 2.242 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.975.975-2.242 1.247-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.975-.975-1.247-2.242-1.308-3.608-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.975-.975 2.242-1.247 3.608-1.308 1.266-.058 1.646-.07 4.85-.07M12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </div>
+          <div class="float-icon icon-tt" title="TikTok">
+            <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.06-2.89-.44-4.22-1.08a9.15 9.15 0 01-1.72-1.07V15.5c0 1.57-.43 3.14-1.32 4.44-1.24 1.8-3.33 2.89-5.51 2.89-2.13 0-4.08-1.07-5.22-2.83-1.14-1.74-1.21-3.95-.21-5.75 1.01-1.83 3.03-2.96 5.12-2.96.4 0 .8.06 1.18.15v4.03a4.57 4.57 0 00-1.18-.15c-.98 0-1.92.54-2.4 1.4-.48.86-.44 1.91.1 2.73.53.83 1.45 1.33 2.43 1.33 1.4 0 2.53-1.13 2.53-2.53V.02z"/></path></svg>
+          </div>
+
+          <!-- Facebook Feed Card -->
+          <article class="fb-feed-card" aria-label="Facebook News Feed Post">
+            <div class="fb-header">
+              <div class="fb-author-wrap">
+                <div class="fb-avatar">N</div>
+                <div>
+                  <div class="fb-author-name">
+                    <span id="fbPageName">NEELAMB NEWS</span>
+                    <svg class="fb-verified" viewBox="0 0 24 24">
+                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.1 14.3L6.8 12.2l1.4-1.4 2.7 2.7 5.9-5.9 1.4 1.4-7.3 7.3z"/>
+                    </svg>
+                  </div>
+                  <div class="fb-meta">
+                    <span id="fbTimeText">अहिले भर्खरै</span>
+                    <span>·</span>
+                    <span title="Public">🌐</span>
+                  </div>
+                </div>
+              </div>
+              <span class="fb-status-chip" id="fbPostStatus">फिडमा पस्दै...</span>
+            </div>
+
+            <p class="fb-caption" id="fbCaptionText">
+              रौतहटमा दुई मोटरसाइकल ठोकिदा एक को मृत्यु ४ जना घाइते — विस्तृत समाचार पहिलो कमेन्टमा।
+            </p>
+
+            <div class="fb-media-stage">
+              <div class="posted-stamp" id="postedStamp">
+                <span class="posted-dot"></span>
+                <span>Facebook मा पोस्ट भयो</span>
+              </div>
+
+              <div class="fb-media-clip">
+                <img
+                  id="newsFlyerImg"
+                  class="news-flyer-img is-flying-in"
+                  src="images/tvbirgunj-news-1796394815208.jpg"
+                  alt="समाचार फ्लायर"
+                />
+              </div>
+
+              <!-- Floating Likes & Reactions Layer -->
+              <div class="reaction-burst-layer" id="reactionBurstLayer"></div>
+            </div>
+
+            <div class="fb-stats">
+              <div class="fb-reactions-summary">
+                <span class="mini-badge like-bg" title="Like">
+                  <svg viewBox="0 0 24 24"><path d="M2 21h4V9H2v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+                </span>
+                <span class="mini-badge love-bg" title="Love">
+                  <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </span>
+                <span class="like-count-num" id="likeCountNum">128</span>
+                <span>Likes</span>
+              </div>
+              <div id="shareCommentStats">24 Comments · 19 Shares</div>
+            </div>
+
+            <div class="fb-actions">
+              <button type="button" class="fb-action-btn liked" id="likeActionBtn">
+                <svg viewBox="0 0 24 24"><path d="M2 21h4V9H2v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+                <span>Like</span>
+              </button>
+              <button type="button" class="fb-action-btn" id="commentActionBtn">
+                <svg viewBox="0 0 24 24"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>
+                <span>Comment</span>
+              </button>
+              <button type="button" class="fb-action-btn" id="shareActionBtn">
+                <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+                <span>Share</span>
+              </button>
+            </div>
+
+            <div class="slide-dots" id="slideDots">
+              <button type="button" class="slide-dot active" data-index="0" aria-label="Slide 1"></button>
+              <button type="button" class="slide-dot" data-index="1" aria-label="Slide 2"></button>
+              <button type="button" class="slide-dot" data-index="2" aria-label="Slide 3"></button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // GitHub repo भित्र images/ फोल्डरमा राख्नुभएका ३ वटा फोटोको पाथ
+      const slides = [
+        {
+          src: "images/tvbirgunj-news-1796394815208.jpg",
+          alt: "रौतहटमा दुई मोटरसाइकल ठोकिदा एक को मृत्यु ४ जना घाइते",
+          caption: "रौतहटमा दुई मोटरसाइकल ठोकिदा एक को मृत्यु ४ जना घाइते — विस्तृत समाचार पहिलो कमेन्टमा।",
+          time: "अहिले भर्खरै",
+          baseLikes: 128,
+          comments: 24,
+          shares: 19
+        },
+        {
+          src: "images/ApilKhabar-news-1796211561643.jpg",
+          alt: "गृहमन्त्री सुधन प्रेरणासँग विवाह गर्ने तयारीमा",
+          caption: "गृहमन्त्री सुधन प्रेरणासँग विवाह गर्ने तयारीमा — विस्तृत समाचार कमेन्टमा।",
+          time: "२ मिनेट अघि",
+          baseLikes: 412,
+          comments: 89,
+          shares: 64
+        },
+        {
+          src: "images/ghantaghartv-news-1796210534924.jpg",
+          alt: "गृहमन्त्री सुधनको हुनेवाला पत्नी अमेरिका त्यागेर नेपाल फर्किंदै",
+          caption: "गृहमन्त्री सुधनको हुनेवाला पत्नी अमेरिका त्यागेर नेपाल फर्किंदै — पूरा समाचार कमेन्टमा।",
+          time: "५ मिनेट अघि",
+          baseLikes: 645,
+          comments: 142,
+          shares: 108
+        }
+      ];
+
+      let currentIndex = 0;
+      let currentLikes = slides[0].baseLikes;
+      let autoPlay = true;
+      let slideTimer = null;
+      let likeBurstTimer = null;
+
+      const imgEl = document.getElementById("newsFlyerImg");
+      const captionEl = document.getElementById("fbCaptionText");
+      const timeEl = document.getElementById("fbTimeText");
+      const statusEl = document.getElementById("fbPostStatus");
+      const postedStampEl = document.getElementById("postedStamp");
+      const likeCountEl = document.getElementById("likeCountNum");
+      const statsRightEl = document.getElementById("shareCommentStats");
+      const burstLayerEl = document.getElementById("reactionBurstLayer");
+      const likeBtn = document.getElementById("likeActionBtn");
+      const nextBtn = document.getElementById("nextSlideBtn");
+      const autoBtn = document.getElementById("toggleAutoBtn");
+      const themeBtn = document.getElementById("themeToggleBtn");
+      const dots = Array.from(document.querySelectorAll(".slide-dot"));
+
+      function createFloatingReaction(isHeart = false) {
+        const badge = document.createElement("div");
+        badge.className = "floating-reaction";
+        badge.style.background = isHeart ? "#ef4444" : "#1877f2";
+
+        const randomRight = Math.floor(Math.random() * 52) + 12;
+        badge.style.right = `${randomRight}px`;
+
+        badge.innerHTML = isHeart
+          ? `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+          : `<svg viewBox="0 0 24 24"><path d="M2 21h4V9H2v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>`;
+
+        burstLayerEl.appendChild(badge);
+        badge.addEventListener("animationend", () => badge.remove());
+      }
+
+      function incrementLike(amount = 1, showHeart = false) {
+        currentLikes += amount;
+        likeCountEl.textContent = currentLikes.toLocaleString();
+        likeCountEl.classList.remove("bump");
+        void likeCountEl.offsetWidth;
+        likeCountEl.classList.add("bump");
+        createFloatingReaction(showHeart);
+      }
+
+      function triggerFlyIn(index) {
+        currentIndex = index % slides.length;
+        const item = slides[currentIndex];
+
+        statusEl.textContent = "फिडमा पस्दै...";
+        postedStampEl.classList.remove("show");
+
+        captionEl.textContent = item.caption;
+        timeEl.textContent = item.time;
+        currentLikes = item.baseLikes;
+        likeCountEl.textContent = currentLikes.toLocaleString();
+        statsRightEl.textContent = `${item.comments} Comments · ${item.shares} Shares`;
+
+        dots.forEach((d, i) => d.classList.toggle("active", i === currentIndex));
+
+        // Reset animation classes to replay flying flutter from left
+        imgEl.classList.remove("is-flying-in", "is-posted-flutter");
+        imgEl.src = item.src;
+        imgEl.alt = item.alt;
+
+        void imgEl.offsetWidth;
+        imgEl.classList.add("is-flying-in");
+
+        setTimeout(() => {
+          imgEl.classList.remove("is-flying-in");
+          imgEl.classList.add("is-posted-flutter");
+          statusEl.textContent = "पोस्ट भयो ✓";
+          postedStampEl.classList.add("show");
+          incrementLike(Math.floor(Math.random() * 4) + 2, false);
+        }, 1150);
+      }
+
+      function startAutoLoop() {
+        stopAutoLoop();
+        if (!autoPlay) return;
+
+        slideTimer = setInterval(() => {
+          triggerFlyIn(currentIndex + 1);
+        }, 5200);
+
+        likeBurstTimer = setInterval(() => {
+          const isHeart = Math.random() > 0.65;
+          const addNum = Math.floor(Math.random() * 3) + 1;
+          incrementLike(addNum, isHeart);
+        }, 1400);
+      }
+
+      function stopAutoLoop() {
+        clearInterval(slideTimer);
+        clearInterval(likeBurstTimer);
+      }
+
+      // Event Listeners
+      nextBtn.addEventListener("click", () => {
+        triggerFlyIn(currentIndex + 1);
+        startAutoLoop();
+      });
+
+      likeBtn.addEventListener("click", () => {
+        likeBtn.classList.add("liked");
+        incrementLike(1, true);
+      });
+
+      document.getElementById("commentActionBtn").addEventListener("click", () => {
+        incrementLike(1, false);
+      });
+
+      document.getElementById("shareActionBtn").addEventListener("click", () => {
+        incrementLike(2, true);
+      });
+
+      autoBtn.addEventListener("click", () => {
+        autoPlay = !autoPlay;
+        autoBtn.textContent = autoPlay ? "Auto: ON" : "Auto: OFF";
+        if (autoPlay) startAutoLoop();
+        else stopAutoLoop();
+      });
+
+      themeBtn.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        document.body.classList.toggle("dark");
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener("click", () => {
+          const idx = Number(dot.dataset.index);
+          triggerFlyIn(idx);
+          startAutoLoop();
+        });
+      });
+
+      // Start initial animation
+      triggerFlyIn(0);
+      startAutoLoop();
+    })();
+  </script>
+</body>
+</html>
