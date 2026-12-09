@@ -1,7 +1,7 @@
 /**
  * TheEndDainik - Universal PWA Manager (v2.4)
- * Compact Back-to-Top style pill/button on bottom-left.
- * Always fixed & visible (including on footer and after install).
+ * Styled after TheEndDainik compact bottom-left button.
+ * Always fixed on bottom-left (including over footer) and stays visible after install.
  */
 
 (function () {
@@ -34,7 +34,7 @@
         },
 
         injectStyles: function () {
-            if (document.getElementById('theenddainik-pwa-style')) return;
+            if (document.getElementById('crimenews-pwa-style')) return;
 
             const css = `
                 @keyframes pwaBtnPop {
@@ -144,7 +144,7 @@
             `;
 
             const styleEl = document.createElement('style');
-            styleEl.id = 'theenddainik-pwa-style';
+            styleEl.id = 'crimenews-pwa-style';
             styleEl.textContent = css;
             document.head.appendChild(styleEl);
         },
@@ -164,13 +164,13 @@
                     {
                         "src": this.settings.icon,
                         "sizes": "192x192",
-                        "type": "image/jpeg",
+                        "type": "image/png",
                         "purpose": "any"
                     },
                     {
                         "src": this.settings.icon,
                         "sizes": "512x512",
-                        "type": "image/jpeg",
+                        "type": "image/png",
                         "purpose": "any maskable"
                     }
                 ]
@@ -199,7 +199,7 @@
             if (!('serviceWorker' in navigator)) return;
 
             const swCode = `
-                const CACHE_NAME = 'theenddainik-v2-4';
+                const CACHE_NAME = 'crimenews-v2-4';
                 const OFFLINE_URL = '/';
 
                 self.addEventListener('install', (event) => {
@@ -233,7 +233,7 @@
             const swUrl = URL.createObjectURL(blob);
 
             navigator.serviceWorker.register(swUrl).catch((err) => {
-                console.error("TheEndDainik PWA: SW registration failed", err);
+                console.error("crimenews PWA: SW registration failed", err);
             });
         },
 
