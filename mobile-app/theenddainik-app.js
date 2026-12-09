@@ -1,225 +1,62 @@
 /**
- * TheEndDainik - Universal PWA Manager (v2.4)
- * Styled after TheEndDainik compact bottom-left button.
- * Always fixed on bottom-left (including over footer) and stays visible after install.
+ * TheEndDainik - Universal PWA Manager (v2.1)
+ * Works on Blogger, WordPress, and Custom Sites.
+ * Functions: Dynamic Manifest, Advanced Service Worker, Offline Support, Auto-Install Prompt, and Multi-Function Utility.
  */
 
-(function () {
-    if (window.PWA_MANAGER) return;
+const PWA_MANAGER = {
+    deferredPrompt: null,
+    settings: {
+        name: "TheEndDainik",
+        shortName: "TheEndDainik",
+        themeColor: "#2196f3",
+        icon: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5qu-sIBWgRb0egnVyQr9CCQFRiSDNNUAM6-bd579wCGjRSQty9XDZFWDGQllu9SpxH7gRm-K0vlQ4UzaHHfyYsPeHFyqoLBQtwf_djajEHdQ1hgmGT3z3DMkKPyJYzvsPZ3dNYXEY9XXsfytS0NMDrIn0tCMrvTQ0qLlcv5KR_kP217QUH1XltKE_QEP1/s512/favicon1200.jpg"
+    },
 
-    const PWA_MANAGER = {
-        deferredPrompt: null,
-        isInstalled: false,
-        settings: {
-            name: "TheEndDainik",
-            shortName: "TheEndDainik",
-            themeColor: "#2196f3",
-            icon: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5qu-sIBWgRb0egnVyQr9CCQFRiSDNNUAM6-bd579wCGjRSQty9XDZFWDGQllu9SpxH7gRm-K0vlQ4UzaHHfyYsPeHFyqoLBQtwf_djajEHdQ1hgmGT3z3DMkKPyJYzvsPZ3dNYXEY9XXsfytS0NMDrIn0tCMrvTQ0qLlcv5KR_kP217QUH1XltKE_QEP1/s512-rw/favicon1200.jpg",
-            popupDelayMs: 1200
-        },
+    init: function() {
+        this.injectManifest();
+        this.registerAdvancedSW();
+        this.initInstallUI();
+    },
 
-        init: function () {
-            this.detectInstalledState();
-            this.injectStyles();
-            this.injectManifest();
-            this.registerAdvancedSW();
-            this.initInstallUI();
-        },
+    // Function 1: Multi-platform Manifest Injection
+    injectManifest: function() {
+        const manifest = {
+            "name": this.settings.name,
+            "short_name": this.settings.shortName,
+            "start_url": window.location.origin,
+            "display": "standalone",
+            "background_color": "#ffffff",
+            "theme_color": this.settings.themeColor,
+            "icons": [{
+                "src": this.settings.icon,
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable"
+            }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
 
-        detectInstalledState: function () {
-            const standaloneMatch =
-                window.matchMedia('(display-mode: standalone)').matches ||
-                window.navigator.standalone === true;
-            this.isInstalled = standaloneMatch || localStorage.getItem('pwa_installed') === 'true';
-        },
+        // Apple Support
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = this.settings.icon;
+        document.head.appendChild(appleIcon);
+    },
 
-        injectStyles: function () {
-            if (document.getElementById('crimenews-pwa-style')) return;
-
-            const css = `
-                @keyframes pwaBtnPop {
-                    0% {
-                        opacity: 0;
-                        transform: translateY(16px) scale(0.85);
-                    }
-                    100% {
-                        opacity: 1;
-                        transform: translateY(0) scale(1);
-                    }
-                }
-
-                #pware-banner {
-                    display: none;
-                    position: fixed !important;
-                    bottom: 20px;
-                    left: 20px;
-                    width: auto;
-                    max-width: none;
-                    height: 44px;
-                    padding: 4px 12px 4px 5px;
-                    border-radius: 999px;
-                    background: #ffffff;
-                    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-                    border: 1px solid rgba(33, 150, 243, 0.28);
-                    z-index: 999999;
-                    align-items: center;
-                    gap: 8px;
-                    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                    animation: pwaBtnPop 0.3s ease-out;
-                    box-sizing: border-box;
-                    cursor: pointer;
-                    user-select: none;
-                }
-
-                #pware-banner:hover {
-                    box-shadow: 0 8px 24px rgba(33, 150, 243, 0.32);
-                    transform: translateY(-1px);
-                }
-
-                #pware-banner img {
-                    width: 34px;
-                    height: 34px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    flex-shrink: 0;
-                }
-
-                #pwa-install-btn {
-                    background: #2196f3;
-                    color: #ffffff;
-                    border: none;
-                    padding: 5px 10px;
-                    border-radius: 999px;
-                    font-weight: 600;
-                    font-size: 12px;
-                    line-height: 1.2;
-                    cursor: pointer;
-                    white-space: nowrap;
-                    flex-shrink: 0;
-                }
-
-                #pwa-install-btn.is-installed {
-                    background: #0f766e;
-                }
-
-                #pwa-toast-tip {
-                    display: none;
-                    position: fixed !important;
-                    bottom: 72px;
-                    left: 20px;
-                    background: #111827;
-                    color: #ffffff;
-                    font-size: 11px;
-                    line-height: 1.35;
-                    padding: 6px 10px;
-                    border-radius: 8px;
-                    max-width: 240px;
-                    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-                    z-index: 999999;
-                    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                }
-
-                @media (max-width: 600px) {
-                    #pware-banner {
-                        bottom: 16px;
-                        left: 14px;
-                        height: 40px;
-                        padding: 3px 10px 3px 4px;
-                        gap: 6px;
-                    }
-                    #pware-banner img {
-                        width: 32px;
-                        height: 32px;
-                    }
-                    #pwa-install-btn {
-                        padding: 4px 9px;
-                        font-size: 11px;
-                    }
-                    #pwa-toast-tip {
-                        bottom: 64px;
-                        left: 14px;
-                        font-size: 10.5px;
-                    }
-                }
-            `;
-
-            const styleEl = document.createElement('style');
-            styleEl.id = 'crimenews-pwa-style';
-            styleEl.textContent = css;
-            document.head.appendChild(styleEl);
-        },
-
-        injectManifest: function () {
-            if (document.querySelector('link[rel="manifest"]')) return;
-
-            const manifest = {
-                "name": this.settings.name,
-                "short_name": this.settings.shortName,
-                "start_url": "/",
-                "scope": "/",
-                "display": "standalone",
-                "background_color": "#ffffff",
-                "theme_color": this.settings.themeColor,
-                "icons": [
-                    {
-                        "src": this.settings.icon,
-                        "sizes": "192x192",
-                        "type": "image/png",
-                        "purpose": "any"
-                    },
-                    {
-                        "src": this.settings.icon,
-                        "sizes": "512x512",
-                        "type": "image/png",
-                        "purpose": "any maskable"
-                    }
-                ]
-            };
-
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            const manifestUrl = URL.createObjectURL(blob);
-
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = manifestUrl;
-            document.head.appendChild(link);
-
-            const appleIcon = document.createElement('link');
-            appleIcon.rel = 'apple-touch-icon';
-            appleIcon.href = this.settings.icon;
-            document.head.appendChild(appleIcon);
-
-            const themeMeta = document.createElement('meta');
-            themeMeta.name = 'theme-color';
-            themeMeta.content = this.settings.themeColor;
-            document.head.appendChild(themeMeta);
-        },
-
-        registerAdvancedSW: function () {
-            if (!('serviceWorker' in navigator)) return;
-
+    // Function 2: Advanced Service Worker Registration using Blob URL
+    registerAdvancedSW: function() {
+        if ('serviceWorker' in navigator) {
             const swCode = `
-                const CACHE_NAME = 'crimenews-v2-4';
-                const OFFLINE_URL = '/';
-
+                const CACHE_NAME = 'birgunj-v2';
+                const OFFLINE_URL = '/'; 
                 self.addEventListener('install', (event) => {
-                    event.waitUntil(
-                        caches.open(CACHE_NAME).then((cache) => cache.add(OFFLINE_URL))
-                    );
-                    self.skipWaiting();
+                    event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.add(OFFLINE_URL)));
                 });
-
-                self.addEventListener('activate', (event) => {
-                    event.waitUntil(
-                        caches.keys().then((keys) =>
-                            Promise.all(
-                                keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-                            )
-                        )
-                    );
-                    self.clients.claim();
-                });
-
                 self.addEventListener('fetch', (event) => {
                     if (event.request.mode === 'navigate') {
                         event.respondWith(
@@ -228,125 +65,71 @@
                     }
                 });
             `;
-
             const blob = new Blob([swCode], { type: 'application/javascript' });
             const swUrl = URL.createObjectURL(blob);
 
-            navigator.serviceWorker.register(swUrl).catch((err) => {
-                console.error("crimenews PWA: SW registration failed", err);
+            navigator.serviceWorker.register(swUrl).then(() => {
+                console.log("PWA: Service Worker Active with Offline Support");
+            }).catch((err) => {
+                console.error("SW registration failed: ", err);
             });
-        },
-
-        initInstallUI: function () {
-            if (document.getElementById('pware-banner')) return;
-
-            const uiHTML = `
-                <div id="pwa-toast-tip" role="status" aria-live="polite"></div>
-                <div id="pware-banner" role="button" tabindex="0" aria-label="${this.settings.name} App">
-                    <img src="${this.settings.icon}" alt="${this.settings.name}" />
-                    <button id="pwa-install-btn" type="button" class="${this.isInstalled ? 'is-installed' : ''}">${
-                        this.isInstalled ? 'App ✓' : 'App'
-                    }</button>
-                </div>
-            `;
-
-            document.body.insertAdjacentHTML('beforeend', uiHTML);
-
-            const banner = document.getElementById('pware-banner');
-            const installBtn = document.getElementById('pwa-install-btn');
-            const tipBox = document.getElementById('pwa-toast-tip');
-            let tipTimer = null;
-
-            const showTip = (msg) => {
-                tipBox.textContent = msg;
-                tipBox.style.display = 'block';
-                clearTimeout(tipTimer);
-                tipTimer = setTimeout(() => {
-                    tipBox.style.display = 'none';
-                }, 3200);
-            };
-
-            const syncButtonState = () => {
-                installBtn.textContent = this.isInstalled ? 'App ✓' : 'App';
-                installBtn.classList.toggle('is-installed', this.isInstalled);
-            };
-
-            const showBanner = () => {
-                syncButtonState();
-                banner.style.display = 'inline-flex';
-            };
-
-            setTimeout(showBanner, this.settings.popupDelayMs);
-
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                this.deferredPrompt = e;
-                this.isInstalled = false;
-                showBanner();
-            });
-
-            window.addEventListener('appinstalled', () => {
-                this.isInstalled = true;
-                this.deferredPrompt = null;
-                localStorage.setItem('pwa_installed', 'true');
-                showBanner();
-                showTip('एप इन्स्टल भयो! सधैँ बायाँ कुनामा उपलब्ध छ।');
-            });
-
-            const triggerInstall = async (event) => {
-                event.stopPropagation();
-
-                if (this.deferredPrompt) {
-                    this.deferredPrompt.prompt();
-                    const { outcome } = await this.deferredPrompt.userChoice;
-                    if (outcome === 'accepted') {
-                        this.isInstalled = true;
-                        localStorage.setItem('pwa_installed', 'true');
-                        showBanner();
-                        showTip('एप इन्स्टल भयो!');
-                    }
-                    this.deferredPrompt = null;
-                } else {
-                    showBanner();
-                    if (this.isInstalled) {
-                        showTip('एप पहिले नै इन्स्टल भइसकेको छ।');
-                    } else {
-                        showTip('ब्राउजर मेनुबाट "Install app" वा "Add to Home Screen" छान्नुहोस्।');
-                    }
-                }
-            };
-
-            installBtn.addEventListener('click', triggerInstall);
-            banner.addEventListener('click', triggerInstall);
-            banner.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    triggerInstall(e);
-                }
-            });
-        },
-
-        multiFunction: {
-            checkStatus: function () {
-                return {
-                    serviceWorkerSupported: 'serviceWorker' in navigator,
-                    manifestInjected: !!document.querySelector('link[rel="manifest"]'),
-                    isInstalled: PWA_MANAGER.isInstalled
-                };
-            },
-            resetInstalledFlag: function () {
-                localStorage.removeItem('pwa_installed');
-                PWA_MANAGER.isInstalled = false;
-                console.log("PWA installed flag reset.");
-            }
         }
-    };
+    },
 
-    window.PWA_MANAGER = PWA_MANAGER;
+    // Function 3: Professional Install Prompt UI
+    initInstallUI: function() {
+        const bannerHTML = `
+            <div id="pware-banner" style="display:none; position:fixed; bottom:20px; left:15px; right:15px; background:#fff; padding:15px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.2); z-index:999999; align-items:center; font-family:sans-serif; border:1px solid #eee;">
+                <img src="${this.settings.icon}" style="width:48px; height:48px; border-radius:10px; margin-right:12px;" />
+                <div style="flex-grow:1;">
+                    <div style="font-weight:bold; font-size:15px; color:#333;">${this.settings.name}</div>
+                    <div style="font-size:12px; color:#666;">Install app for faster access</div>
+                </div>
+                <button id="pwa-install-btn" style="background:#2196f3; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">Install</button>
+                <button id="pwa-close-btn" style="background:none; border:none; font-size:22px; color:#ccc; cursor:pointer; margin-left:10px;">&times;</button>
+            </div>`;
+        
+        document.body.insertAdjacentHTML('beforeend', bannerHTML);
+        const banner = document.getElementById('pware-banner') || document.getElementById('pwa-banner');
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => PWA_MANAGER.init());
-    } else {
-        PWA_MANAGER.init();
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            this.deferredPrompt = e;
+            if (!localStorage.getItem('pwa_dismissed')) {
+                setTimeout(() => { banner.style.display = 'flex'; }, 3000);
+            }
+        });
+
+        document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+            if (this.deferredPrompt) {
+                this.deferredPrompt.prompt();
+                const { outcome } = await this.deferredPrompt.userChoice;
+                if (outcome === 'accepted') banner.style.display = 'none';
+                this.deferredPrompt = null;
+            }
+        });
+
+        document.getElementById('pwa-close-btn').addEventListener('click', () => {
+            banner.style.display = 'none';
+            localStorage.setItem('pwa_dismissed', 'true');
+        });
+    },
+
+    // Multi-function utility extension
+    multiFunction: {
+        checkStatus: function() {
+            return {
+                serviceWorkerSupported: 'serviceWorker' in navigator,
+                manifestInjected: !!document.querySelector('link[rel="manifest"]'),
+                isDismissed: !!localStorage.getItem('pwa_dismissed')
+            };
+        },
+        resetPreferences: function() {
+            localStorage.removeItem('pwa_dismissed');
+            console.log("PWA preferences reset.");
+        }
     }
-})();
+};
+
+// Initialize the Manager
+PWA_MANAGER.init();
