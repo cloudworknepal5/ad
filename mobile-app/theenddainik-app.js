@@ -1,11 +1,7 @@
 /**
- * TheEndDainik - Universal PWA Manager (v2.3)
- * Hosted via GitHub + jsDelivr for Blogger.
- * Features:
- * - Dynamic Manifest & Apple Touch Icon
- * - Offline Cache Service Worker (Blob fallback for Blogger)
- * - Bottom-Left Pop-Up -> Sticky Scroll -> Footer Dock (Always Visible)
- * - Remains visible even after app is installed
+ * TheEndDainik - Universal PWA Manager (v2.4)
+ * Compact Back-to-Top style pill/button on bottom-left.
+ * Always fixed & visible (including on footer and after install).
  */
 
 (function () {
@@ -19,7 +15,7 @@
             shortName: "TheEndDainik",
             themeColor: "#2196f3",
             icon: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5qu-sIBWgRb0egnVyQr9CCQFRiSDNNUAM6-bd579wCGjRSQty9XDZFWDGQllu9SpxH7gRm-K0vlQ4UzaHHfyYsPeHFyqoLBQtwf_djajEHdQ1hgmGT3z3DMkKPyJYzvsPZ3dNYXEY9XXsfytS0NMDrIn0tCMrvTQ0qLlcv5KR_kP217QUH1XltKE_QEP1/s512-rw/favicon1200.jpg",
-            popupDelayMs: 1500
+            popupDelayMs: 1200
         },
 
         init: function () {
@@ -28,7 +24,6 @@
             this.injectManifest();
             this.registerAdvancedSW();
             this.initInstallUI();
-            this.bindFooterDocking();
         },
 
         detectInstalledState: function () {
@@ -42,10 +37,10 @@
             if (document.getElementById('theenddainik-pwa-style')) return;
 
             const css = `
-                @keyframes pwaPopupIn {
+                @keyframes pwaBtnPop {
                     0% {
                         opacity: 0;
-                        transform: translateY(28px) scale(0.94);
+                        transform: translateY(16px) scale(0.85);
                     }
                     100% {
                         opacity: 1;
@@ -55,88 +50,95 @@
 
                 #pware-banner {
                     display: none;
-                    position: fixed;
+                    position: fixed !important;
                     bottom: 20px;
                     left: 20px;
-                    max-width: 340px;
-                    width: calc(100% - 40px);
+                    width: auto;
+                    max-width: none;
+                    height: 44px;
+                    padding: 4px 12px 4px 5px;
+                    border-radius: 999px;
                     background: #ffffff;
-                    padding: 12px 14px;
-                    border-radius: 12px;
-                    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+                    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+                    border: 1px solid rgba(33, 150, 243, 0.28);
                     z-index: 999999;
                     align-items: center;
-                    gap: 10px;
+                    gap: 8px;
                     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                    border: 1px solid #e5e7eb;
-                    animation: pwaPopupIn 0.35s ease-out;
+                    animation: pwaBtnPop 0.3s ease-out;
                     box-sizing: border-box;
+                    cursor: pointer;
+                    user-select: none;
                 }
 
-                #pware-banner.is-docked-footer {
-                    position: absolute;
-                    bottom: auto;
-                    left: 20px;
-                    z-index: 50;
-                    animation: none;
+                #pware-banner:hover {
+                    box-shadow: 0 8px 24px rgba(33, 150, 243, 0.32);
+                    transform: translateY(-1px);
                 }
 
                 #pware-banner img {
-                    width: 44px;
-                    height: 44px;
-                    border-radius: 10px;
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 50%;
                     object-fit: cover;
                     flex-shrink: 0;
-                }
-
-                #pware-banner .pwa-info {
-                    flex-grow: 1;
-                    min-width: 0;
-                }
-
-                #pware-banner .pwa-title {
-                    font-weight: 700;
-                    font-size: 14px;
-                    color: #111827;
-                    line-height: 1.25;
-                }
-
-                #pware-banner .pwa-sub {
-                    font-size: 12px;
-                    color: #4b5563;
-                    margin-top: 2px;
-                    line-height: 1.3;
                 }
 
                 #pwa-install-btn {
                     background: #2196f3;
                     color: #ffffff;
                     border: none;
-                    padding: 8px 14px;
-                    border-radius: 7px;
+                    padding: 5px 10px;
+                    border-radius: 999px;
                     font-weight: 600;
-                    font-size: 13px;
+                    font-size: 12px;
+                    line-height: 1.2;
                     cursor: pointer;
+                    white-space: nowrap;
                     flex-shrink: 0;
-                    transition: background 0.2s ease;
                 }
 
-                #pwa-install-btn:hover {
-                    background: #1976d2;
+                #pwa-install-btn.is-installed {
+                    background: #0f766e;
                 }
 
-                @media (max-width: 480px) {
+                #pwa-toast-tip {
+                    display: none;
+                    position: fixed !important;
+                    bottom: 72px;
+                    left: 20px;
+                    background: #111827;
+                    color: #ffffff;
+                    font-size: 11px;
+                    line-height: 1.35;
+                    padding: 6px 10px;
+                    border-radius: 8px;
+                    max-width: 240px;
+                    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+                    z-index: 999999;
+                    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                }
+
+                @media (max-width: 600px) {
                     #pware-banner {
-                        left: 12px;
-                        right: 12px;
-                        bottom: 14px;
-                        width: calc(100% - 24px);
-                        max-width: none;
+                        bottom: 16px;
+                        left: 14px;
+                        height: 40px;
+                        padding: 3px 10px 3px 4px;
+                        gap: 6px;
                     }
-                    #pware-banner.is-docked-footer {
-                        left: 12px;
-                        right: 12px;
-                        width: calc(100% - 24px);
+                    #pware-banner img {
+                        width: 32px;
+                        height: 32px;
+                    }
+                    #pwa-install-btn {
+                        padding: 4px 9px;
+                        font-size: 11px;
+                    }
+                    #pwa-toast-tip {
+                        bottom: 64px;
+                        left: 14px;
+                        font-size: 10.5px;
                     }
                 }
             `;
@@ -197,7 +199,7 @@
             if (!('serviceWorker' in navigator)) return;
 
             const swCode = `
-                const CACHE_NAME = 'theenddainik-v2-3';
+                const CACHE_NAME = 'theenddainik-v2-4';
                 const OFFLINE_URL = '/';
 
                 self.addEventListener('install', (event) => {
@@ -230,9 +232,7 @@
             const blob = new Blob([swCode], { type: 'application/javascript' });
             const swUrl = URL.createObjectURL(blob);
 
-            navigator.serviceWorker.register(swUrl).then(() => {
-                console.log("TheEndDainik PWA: Service Worker Active");
-            }).catch((err) => {
+            navigator.serviceWorker.register(swUrl).catch((err) => {
                 console.error("TheEndDainik PWA: SW registration failed", err);
             });
         },
@@ -240,30 +240,40 @@
         initInstallUI: function () {
             if (document.getElementById('pware-banner')) return;
 
-            const bannerHTML = `
-                <div id="pware-banner" role="region" aria-label="${this.settings.name} App">
+            const uiHTML = `
+                <div id="pwa-toast-tip" role="status" aria-live="polite"></div>
+                <div id="pware-banner" role="button" tabindex="0" aria-label="${this.settings.name} App">
                     <img src="${this.settings.icon}" alt="${this.settings.name}" />
-                    <div class="pwa-info">
-                        <div class="pwa-title">${this.settings.name}</div>
-                        <div id="pwa-sub-text" class="pwa-sub">${
-                            this.isInstalled
-                                ? 'App installed • Always ready in footer'
-                                : 'Install app for faster access'
-                        }</div>
-                    </div>
-                    <button id="pwa-install-btn" type="button">${this.isInstalled ? 'Installed' : 'Install'}</button>
+                    <button id="pwa-install-btn" type="button" class="${this.isInstalled ? 'is-installed' : ''}">${
+                        this.isInstalled ? 'App ✓' : 'App'
+                    }</button>
                 </div>
             `;
 
-            document.body.insertAdjacentHTML('beforeend', bannerHTML);
+            document.body.insertAdjacentHTML('beforeend', uiHTML);
 
             const banner = document.getElementById('pware-banner');
             const installBtn = document.getElementById('pwa-install-btn');
-            const subText = document.getElementById('pwa-sub-text');
+            const tipBox = document.getElementById('pwa-toast-tip');
+            let tipTimer = null;
+
+            const showTip = (msg) => {
+                tipBox.textContent = msg;
+                tipBox.style.display = 'block';
+                clearTimeout(tipTimer);
+                tipTimer = setTimeout(() => {
+                    tipBox.style.display = 'none';
+                }, 3200);
+            };
+
+            const syncButtonState = () => {
+                installBtn.textContent = this.isInstalled ? 'App ✓' : 'App';
+                installBtn.classList.toggle('is-installed', this.isInstalled);
+            };
 
             const showBanner = () => {
-                banner.style.display = 'flex';
-                this.updateFooterDocking();
+                syncButtonState();
+                banner.style.display = 'inline-flex';
             };
 
             setTimeout(showBanner, this.settings.popupDelayMs);
@@ -272,8 +282,6 @@
                 e.preventDefault();
                 this.deferredPrompt = e;
                 this.isInstalled = false;
-                installBtn.textContent = 'Install';
-                subText.textContent = 'Install app for faster access';
                 showBanner();
             });
 
@@ -281,76 +289,41 @@
                 this.isInstalled = true;
                 this.deferredPrompt = null;
                 localStorage.setItem('pwa_installed', 'true');
-                installBtn.textContent = 'Installed';
-                subText.textContent = 'App installed • Always ready in footer';
                 showBanner();
+                showTip('एप इन्स्टल भयो! सधैँ बायाँ कुनामा उपलब्ध छ।');
             });
 
-            installBtn.addEventListener('click', async () => {
+            const triggerInstall = async (event) => {
+                event.stopPropagation();
+
                 if (this.deferredPrompt) {
                     this.deferredPrompt.prompt();
                     const { outcome } = await this.deferredPrompt.userChoice;
                     if (outcome === 'accepted') {
                         this.isInstalled = true;
                         localStorage.setItem('pwa_installed', 'true');
-                        installBtn.textContent = 'Installed';
-                        subText.textContent = 'App installed • Always ready in footer';
+                        showBanner();
+                        showTip('एप इन्स्टल भयो!');
                     }
                     this.deferredPrompt = null;
-                    showBanner();
                 } else {
-                    subText.textContent = this.isInstalled
-                        ? 'App installed • Open from device menu'
-                        : 'Use browser menu → "Install app" or "Add to Home Screen"';
                     showBanner();
+                    if (this.isInstalled) {
+                        showTip('एप पहिले नै इन्स्टल भइसकेको छ।');
+                    } else {
+                        showTip('ब्राउजर मेनुबाट "Install app" वा "Add to Home Screen" छान्नुहोस्।');
+                    }
+                }
+            };
+
+            installBtn.addEventListener('click', triggerInstall);
+            banner.addEventListener('click', triggerInstall);
+            banner.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerInstall(e);
                 }
             });
-        },
-
-        getFooterElement: function () {
-            return document.querySelector('footer, #footer-wrapper, .footer, .Footer');
-        },
-
-        updateFooterDocking: function () {
-            const banner = document.getElementById('pware-banner');
-            if (!banner || banner.style.display === 'none') return;
-
-            const footer = this.getFooterElement();
-            if (!footer) {
-                banner.classList.remove('is-docked-footer');
-                banner.style.top = 'auto';
-                banner.style.bottom = window.innerWidth <= 480 ? '14px' : '20px';
-                return;
-            }
-
-            const footerRect = footer.getBoundingClientRect();
-            const bannerHeight = banner.offsetHeight || 72;
-            const viewportHeight = window.innerHeight;
-
-            if (footerRect.top <= viewportHeight - 16) {
-                if (window.getComputedStyle(document.body).position === 'static') {
-                    document.body.style.position = 'relative';
-                }
-                const docHeight = document.documentElement.scrollHeight;
-                const footerTopInDoc = footerRect.top + window.scrollY;
-                const targetTop = Math.min(
-                    docHeight - bannerHeight - 16,
-                    Math.max(footerTopInDoc + 12, window.scrollY + viewportHeight - bannerHeight - 20)
-                );
-                banner.classList.add('is-docked-footer');
-                banner.style.top = targetTop + 'px';
-                banner.style.bottom = 'auto';
-            } else {
-                banner.classList.remove('is-docked-footer');
-                banner.style.top = 'auto';
-                banner.style.bottom = window.innerWidth <= 480 ? '14px' : '20px';
-            }
-        },
-
-        bindFooterDocking: function () {
-            const onScrollOrResize = () => window.requestAnimationFrame(() => this.updateFooterDocking());
-            window.addEventListener('scroll', onScrollOrResize, { passive: true });
-            window.addEventListener('resize', onScrollOrResize, { passive: true });
         },
 
         multiFunction: {
